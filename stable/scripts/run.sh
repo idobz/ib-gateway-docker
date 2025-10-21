@@ -15,9 +15,9 @@ stop_ibc() {
 	echo ".> 😘 Received SIGINT or SIGTERM. Shutting down IB Gateway."
 
 	#
-	if pgrep x11vnc >/dev/null; then
-		echo ".> Stopping x11vnc."
-		pkill x11vnc
+	if pgrep Xtightvnc >/dev/null; then
+		echo ".> Stopping VNC server."
+		pkill Xtightvnc
 	fi
 	#
 	echo ".> Stopping Xvfb."
@@ -44,21 +44,20 @@ stop_ibc() {
 	echo ".> Done... $?"
 }
 
-start_xvfb() {
-	# start Xvfb
-	echo ".> Starting Xvfb server"
+start_vnc() {
+	# cleanup
 	DISPLAY=:1
 	export DISPLAY
 	rm -f /tmp/.X1-lock
-	Xvfb $DISPLAY -ac -screen 0 1024x768x16 &
-}
-
-start_vnc() {
 	# start VNC server
 	file_env 'VNC_SERVER_PASSWORD'
 	if [ -n "$VNC_SERVER_PASSWORD" ]; then
 		echo ".> Starting VNC server"
-		x11vnc -ncache_cr -display :1 -forever -shared -bg -noipv6 -passwd "$VNC_SERVER_PASSWORD" &
+		export USER=ibgateway
+        mkdir -p "$HOME/.vnc"
+        echo "$VNC_SERVER_PASSWORD" | vncpasswd -f > "$HOME/.vnc/passwd"
+        chmod 600 "$HOME/.vnc/passwd"
+		/usr/bin/Xtightvnc :DISPLAY -desktop VNC -auth "$HOME/.Xauthority" -geometry 1024x768 -depth 16 -rfbauth "$HOME/.vnc/passwd" -rfbport 5900 -nolisten tcp &
 		unset_env 'VNC_SERVER_PASSWORD'
 	else
 		echo ".> VNC server disabled"
@@ -100,9 +99,6 @@ start_process() {
 ###############################################################################
 #####		Common Start
 ###############################################################################
-# start Xvfb
-start_xvfb
-
 # setup SSH Tunnel
 setup_ssh
 
@@ -110,6 +106,9 @@ setup_ssh
 set_java_heap
 
 # start VNC server
+# DISPLAY=:1
+# export DISPLAY
+# rm -f /tmp/.X1-lock
 start_vnc
 
 ###############################################################################
