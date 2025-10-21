@@ -1,18 +1,18 @@
-name: algo-trader
+name: algo-trader-tws
 services:
   tws:
     restart: unless-stopped
-    devices:
-      - /dev/dri:/dev/dri #recomended
+    # devices:
+    #   - /dev/dri:/dev/dri #recomended
     shm_size: "1gb" #recomended
     security_opt:
       - seccomp:unconfined #recomended
     build:
-      context: ./latest
+      context: ./stable
       dockerfile: Dockerfile.tws
       tags:
-        - "ghcr.io/gnzsnz/tws-rdesktop:latest"
-    image: ghcr.io/gnzsnz/tws-rdesktop:latest
+        - "ghcr.io/gnzsnz/tws-rdesktop:stable"
+    image: ghcr.io/gnzsnz/tws-rdesktop:stable
     environment:
       PUID: 1000
       PGID: 1000

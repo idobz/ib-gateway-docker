@@ -45,10 +45,6 @@ stop_ibc() {
 }
 
 start_vnc() {
-	# cleanup
-	DISPLAY=:1
-	export DISPLAY
-	rm -f /tmp/.X1-lock
 	# start VNC server
 	file_env 'VNC_SERVER_PASSWORD'
 	if [ -n "$VNC_SERVER_PASSWORD" ]; then
@@ -57,7 +53,7 @@ start_vnc() {
         mkdir -p "$HOME/.vnc"
         echo "$VNC_SERVER_PASSWORD" | vncpasswd -f > "$HOME/.vnc/passwd"
         chmod 600 "$HOME/.vnc/passwd"
-		/usr/bin/Xtightvnc :DISPLAY -desktop VNC -auth "$HOME/.Xauthority" -geometry 1024x768 -depth 16 -rfbauth "$HOME/.vnc/passwd" -rfbport 5900 -nolisten tcp &
+		/usr/bin/Xtightvnc :1 -desktop VNC -auth "$HOME/.Xauthority" -geometry 1024x768 -depth 16 -rfbauth "$HOME/.vnc/passwd" -rfbport 5900 -nolisten tcp &
 		unset_env 'VNC_SERVER_PASSWORD'
 	else
 		echo ".> VNC server disabled"
@@ -106,9 +102,9 @@ setup_ssh
 set_java_heap
 
 # start VNC server
-# DISPLAY=:1
-# export DISPLAY
-# rm -f /tmp/.X1-lock
+DISPLAY=:1
+export DISPLAY
+rm -f /tmp/.X1-lock
 start_vnc
 
 ###############################################################################
