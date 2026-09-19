@@ -1,12 +1,12 @@
-name: algo-trader
+name: algo-trader-gateway
 services:
   ib-gateway:
-    restart: always
+    restart: unless-stopped
     build:
-      context: ./latest
+      context: ./stable
       tags:
-        - "ghcr.io/gnzsnz/ib-gateway:latest"
-    image: ghcr.io/gnzsnz/ib-gateway:latest
+        - "ghcr.io/gnzsnz/ib-gateway:stable"
+    image: ghcr.io/gnzsnz/ib-gateway:stable
     environment:
       TWS_USERID: ${TWS_USERID}
       TWS_PASSWORD: ${TWS_PASSWORD}
